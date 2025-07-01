@@ -113,16 +113,16 @@ docker container ls
 docker container ls -a
 
 # View processes running inside a container
-docker container top <<CONTAINER_ID_OR_NAME>>
+docker container top {{ CONTAINER_ID_OR_NAME }}
 
 # Get detailed configuration information about a container
-docker container inspect <<CONTAINER_ID_OR_NAME>>
+docker container inspect {{ CONTAINER_ID_OR_NAME }}
 
 # View real-time performance statistics for all containers
 docker container stats
 
 # View logs from a container
-docker container logs <<CONTAINER_ID_OR_NAME>>
+docker container logs {{ CONTAINER_ID_OR_NAME }}
 ```
 
 ## Interactive Container Sessions
@@ -136,8 +136,81 @@ Sometimes you need to interact directly with a container:
 docker container run -it ubuntu bash
 
 # Connect to terminal of an already running container
-docker container exec -it CONTAINER_ID_OR_NAME bash
+docker container exec -it {{ CONTAINER_ID_OR_NAME }} bash
 ```
+
+## Process Status and Container Isolation
+
+Understanding how container processes relate to the host is key to grasping Docker's isolation model. Let's explore this concept with process status commands:
+
+### Practical Demonstration
+
+Try this exercise to see process isolation in action:
+
+1. Start a container that runs a recognizable process:
+   ```sh
+   docker container run -d --name demo nginx
+   ```
+
+2. Find the process on the host:
+   ```sh
+   ps aux | grep nginx
+   ```
+
+3. Note the PID and verify it's the same process:
+   ```sh
+   docker container top demo
+   ```
+
+3. When you're inside a container and run the process status command:
+   ```sh
+   docker exec -it demo bash
+   ps aux
+
+   ```
+4. While still in the container run these commands to understand user isolation:
+
+   ```sh
+   whoami  # Will show "root"
+   id      # Will show uid=0(root)
+   touch /testfile  # Works because you're "root" in the container
+   ```
+5. Exit the container and check user again:
+
+   ```sh
+   exit
+   whomai
+   ```
+This demonstrates that containers are not separate virtual machines but processes running on the host with isolation provided by Linux kernel features.
+
+### Discussion: Viewing Processes Inside a Container
+
+You'll see a very limited list of processes, typically just:
+- The shell you're running in (like bash)
+- The ps command itself
+- Perhaps a few other processes depending on what's running in the container
+
+This creates the illusion that the container is a complete, isolated system.
+
+### Discussion Viewing Container Processes from the Host
+
+However, from the host machine, you can see all processes, including those running in containers:
+
+You'll notice that container processes are actually running on the host's process table with their own PIDs. This demonstrates that:
+
+1. Containers share the host's kernel
+2. Process isolation is achieved through Linux namespaces
+3. What looks like an isolated system from inside the container is actually just a filtered view
+
+### The Root User Illusion
+
+**Key insights about container users:**
+
+- The "root" user inside a container is not the same as the root user on the host
+- Container "root" is mapped to a non-privileged user on the host by default
+- Container root has full privileges only within the container's namespace
+- This user namespace isolation is a key security feature of containers
+
 
 ## Managing Container Lifecycle
 
