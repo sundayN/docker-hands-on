@@ -4,7 +4,6 @@
 
 In this hands-on exercise, you'll learn how to create and configure network namespaces manually to understand the underlying mechanics of container networking. By connecting two namespaces directly through virtual Ethernet (veth) pairs, you'll gain practical experience with the same technology that powers container communication.
 
-
 ## Exercise 1: Creating Basic Network Namespace Connectivity
 
 ### Step 1: Create network namespaces
@@ -12,8 +11,8 @@ In this hands-on exercise, you'll learn how to create and configure network name
 Create two separate network namespaces named `red` and `blue`
 
 ```sh
-ip netns add red
-ip netns add blue
+sudo ip netns add red
+sudo ip netns add blue
 ```
 
 ### Step 2: Create virtual Ethernet (veth) pairs
@@ -22,7 +21,7 @@ Create a virtual Ethernet pair - think of this as a virtual network cable
 One end will go to the `red` namespace, the other to the `blue` namespace
 
 ```sh
-ip link add veth-red type veth peer name veth-blue
+sudo sudo ip link add veth-red type veth peer name veth-blue
 ```
 
 ### Step 3: Assign each veth interface to its namespace
@@ -30,8 +29,8 @@ ip link add veth-red type veth peer name veth-blue
 Move each end of the "network cable" to its respective namespace
 
 ```sh
-ip link set veth-red netns red
-ip link set veth-blue netns blue
+sudo ip link set veth-red netns red
+sudo ip link set veth-blue netns blue
 ```
 
 ### Step 4: Configure IP addresses
@@ -39,8 +38,8 @@ ip link set veth-blue netns blue
 Assign IP addresses to each end of the connection
 
 ```sh
-ip -n red addr add 192.168.1.1 dev veth-red
-ip -n blue addr add 192.168.1.2 dev veth-blue
+sudo ip -n red addr add 192.168.1.1 dev veth-red
+sudo ip -n blue addr add 192.168.1.2 dev veth-blue
 ```
 
 ### Step 5: Verify IP configuration
@@ -48,8 +47,8 @@ ip -n blue addr add 192.168.1.2 dev veth-blue
 Check that the IP addresses were properly assigned
 
 ```sh
-ip -n red addr
-ip -n blue addr
+sudo ip -n red addr
+sudo ip -n blue addr
 ```
 
 ### Step 6: Activate the interfaces
@@ -57,8 +56,8 @@ ip -n blue addr
 Bring the network interfaces up (activate them)
 
 ```sh
-ip -n red link set veth-red up
-ip -n blue link set veth-blue up
+sudo ip -n red link set veth-red up
+sudo ip -n blue link set veth-blue up
 ```
 
 ### Step 7: Enable loopback interfaces
@@ -66,8 +65,8 @@ ip -n blue link set veth-blue up
 The loopback interface is important for many applications to function correctly
 
 ```sh
-ip -n red link set lo up
-ip -n blue link set lo up
+sudo ip -n red link set lo up
+sudo ip -n blue link set lo up
 ```
 
 ### Step 8: Configure routing
@@ -75,18 +74,23 @@ ip -n blue link set lo up
 Add default routes so the namespaces know how to route traffic
 
 ```sh
-ip netns exec red ip route add default via 192.168.1.1 dev veth-red
-ip netns exec blue ip route add default via 192.168.1.2 dev veth-blue
+sudo ip netns exec red ip route add default via 192.168.1.1 dev veth-red
+sudo ip netns exec blue ip route add default via 192.168.1.2 dev veth-blue
 ```
-
 
 ## Testing Connectivity
 
 You can test connectivity between namespaces with:
 
 ```sh
-ip netns exec red ping 192.168.1.2
-ip netns exec blue ping 192.168.1.1
+sudo ip netns exec red ping 192.168.1.2
+sudo ip netns exec blue ping 192.168.1.1
+```
+
+## List all ips from all network namespaces
+
+```sh
+for ns in $(sudo ip netns list | awk '{print $1}'); do echo "--- Namespace: $ns ---"; sudo ip netns exec $ns ip a; done
 ```
 
 ## Cleanup for First Exercise
@@ -94,8 +98,36 @@ ip netns exec blue ping 192.168.1.1
 Remove the namespaces and clean up resources
 
 ```sh
-ip netns del red
-ip netns del blue
-ip link del v-net-0    # Note: This might fail if v-net-0 doesn't exist yet
+sudo ip netns del red
+sudo ip netns del blue
+sudo ip link del veth-red netns red
+sudo ip link del veth-blue netns blue
 iptables -t nat -D POSTROUTING 1  # Note: This might fail if the rule doesn't exist
+```
+
+## tldr
+
+```sh
+sudo ip netns add red
+sudo ip netns add blue
+
+sudo sudo ip link add veth-red type veth peer name veth-blue
+
+sudo ip link set veth-red netns red
+sudo ip link set veth-blue netns blue
+
+sudo ip -n red addr add 192.168.1.1 dev veth-red
+sudo ip -n blue addr add 192.168.1.2 dev veth-blue
+
+sudo ip -n red addr
+sudo ip -n blue addr
+
+sudo ip -n red link set veth-red up
+sudo ip -n blue link set veth-blue up
+
+sudo ip -n red link set lo up
+sudo ip -n blue link set lo up
+
+sudo ip netns exec red ip route add default via 192.168.1.1 dev veth-red
+sudo ip netns exec blue ip route add default via 192.168.1.2 dev veth-blue
 ```

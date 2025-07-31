@@ -5,6 +5,7 @@ This repository contains hands-on exercises to understand container networking f
 ## Structure
 
 ### 1. Linux Network Namespaces
+
 - Basic network isolation in Linux
 - Creating and managing network namespaces
 - Virtual ethernet (veth) pairs
@@ -12,6 +13,7 @@ This repository contains hands-on exercises to understand container networking f
 - Bridge networking basics
 
 ### 2. Docker Networking
+
 - Understanding Docker's networking implementation
 - Default network types (bridge, host, none)
 - Custom bridge networks
@@ -21,6 +23,7 @@ This repository contains hands-on exercises to understand container networking f
 ## Learning Path
 
 This tutorial demonstrates how Docker networking is built on top of Linux networking primitives, providing:
+
 1. Understanding of network isolation
 2. Container communication patterns
 3. Bridge networking fundamentals
@@ -41,6 +44,7 @@ This tutorial demonstrates how Docker networking is built on top of Linux networ
     - Configure port publishing
 
 ## Prerequisites
+
 - Linux environment
 - Docker installed
 - Basic networking knowledge
