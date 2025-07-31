@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFmpeg Video Processor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .container {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 2rem;
+        }
+        .file-input {
+            margin-bottom: 1rem;
+        }
+        .submit-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .submit-btn:hover {
+            background-color: #2980b9;
+        }
+        .results {
+            margin-top: 2rem;
+            display: none;
+        }
+        .results.active {
+            display: block;
+        }
+        .file-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .file-list li {
+            margin-bottom: 0.5rem;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+        }
+        .file-list a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .file-list a:hover {
+            text-decoration: underline;
+        }
+        .loading {
+            text-align: center;
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 1rem auto;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error {
+            color: #e74c3c;
+            margin-top: 1rem;
+            display: none;
+        }
+        .error.active {
+            display: block;
+        }
+        .info-box {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .job-history {
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>FFmpeg Video Processor</h1>
+        <p>Upload a video file to process it with FFmpeg</p>
+    </header>
+
+    <div class="container">
+        <div class="info-box">
+            <p><strong>Supported file formats:</strong> MP4, MOV, AVI, MKV</p>
+            <p><strong>Processing operations:</strong> Resize, Audio extraction, GIF creation, Speed adjustment</p>
+        </div>
+        
+        <form id="uploadForm" class="upload-form">
+            <div class="file-input">
+                <label for="videoFile">Select video file:</label>
+                <input type="file" id="videoFile" name="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska">
+            </div>
+            <button type="submit" class="submit-btn">Process Video</button>
+        </form>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Processing your video...</p>
+        </div>
+
+        <div id="error" class="error">
+            <p id="errorMessage">An error occurred during processing.</p>
+        </div>
+
+        <div id="results" class="results">
+            <h2>Processing Results</h2>
+            <p>Your video has been successfully processed. The following files are available for download:</p>
+            <ul id="fileList" class="file-list"></ul>
+        </div>
+        
+        <div class="job-history">
+            <h2>Recent Processing Jobs</h2>
+            <ul id="jobList" class="file-list">
+                <li>Loading job history...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadForm = document.getElementById('uploadForm');
+            const loadingDiv = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            const fileList = document.getElementById('fileList');
+            const errorDiv = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            const jobList = document.getElementById('jobList');
+            
+            // Load job history
+            loadJobHistory();
+            
+            // Handle form submission
+            uploadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the file input
+                const fileInput = document.getElementById('videoFile');
+                const file = fileInput.files[0];
+                
+                // Validate file selection
+                if (!file) {
+                    showError('Please select a video file.');
+                    return;
+                }
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                // Show loading indicator
+                loadingDiv.classList.add('active');
+                resultsDiv.classList.remove('active');
+                errorDiv.classList.remove('active');
+                
+                // Send the request
+                fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(data => {
+                            throw new Error(data.error || 'Error processing video');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Hide loading indicator
+                    loadingDiv.classList.remove('active');
+                    
+                    // Show results
+                    showResults(data.job_id, data.output_files);
+                    
+                    // Reload job history
+                    loadJobHistory();
+                })
+                .catch(error => {
+                    // Hide loading indicator
+                    loadingDiv.classList.remove('active');
+                    
+                    // Show error
+                    showError(error.message);
+                });
+            });
+            
+            // Function to show results
+            function showResults(jobId, files) {
+                // Clear previous results
+                fileList.innerHTML = '';
+                
+                // Add each file to the list
+                files.forEach(filename => {
+                    const li = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = `/jobs/${jobId}/files/${filename}`;
+                    link.textContent = filename;
+                    link.setAttribute('download', '');
+                    li.appendChild(link);
+                    fileList.appendChild(li);
+                });
+                
+                // Show results section
+                resultsDiv.classList.add('active');
+            }
+            
+            // Function to show error message
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorDiv.classList.add('active');
+            }
+            
+            // Function to load job history
+            function loadJobHistory() {
+                fetch('/jobs')
+                    .then(response => response.json())
+                    .then(data => {
+                        jobList.innerHTML = '';
+                        
+                        if (data.jobs && data.jobs.length > 0) {
+                            data.jobs.forEach(job => {
+                                const li = document.createElement('li');
+                                li.innerHTML = `<strong>Job ${job.job_id}</strong>`;
+                                
+                                const fileUl = document.createElement('ul');
+                                fileUl.className = 'file-list';
+                                
+                                job.files.forEach(filename => {
+                                    const fileLi = document.createElement('li');
+                                    const link = document.createElement('a');
+                                    link.href = `/jobs/${job.job_id}/files/${filename}`;
+                                    link.textContent = filename;
+                                    link.setAttribute('download', '');
+                                    fileLi.appendChild(link);
+                                    fileUl.appendChild(fileLi);
+                                });
+                                
+                                li.appendChild(fileUl);
+                                jobList.appendChild(li);
+                            });
+                        } else {
+                            jobList.innerHTML = '<li>No processing jobs yet</li>';
+                        }
+                    })
+                    .catch(error => {
+                        jobList.innerHTML = '<li>Error loading job history</li>';
+                        console.error(error);
+                    });
+            }
+        });
+    </script>
+</body>
+</html>

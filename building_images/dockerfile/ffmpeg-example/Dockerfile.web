@@ -1,0 +1,41 @@
+FROM ubuntu:22.04
+
+# Avoid prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install FFmpeg, Python, and web server dependencies
+RUN apt-get update && apt-get install -y \
+    ffmpeg \
+    python3 \
+    python3-pip \
+    --no-install-recommends \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set up working directory
+WORKDIR /app
+
+# Install Python dependencies
+COPY requirements-web.txt .
+RUN pip3 install --no-cache-dir -r requirements-web.txt
+
+# Copy application files
+COPY web_app/ ./web_app/
+COPY video_processor.py .
+
+# Create volume mount points for input/output files
+VOLUME ["/data", "/output"]
+
+# Set default environment variables
+ENV PORT=8080 \
+    MAX_FILE_SIZE=500MB \
+    ALLOWED_FORMATS=mp4,mov,avi,mkv \
+    OUTPUT_DIR=/output \
+    INPUT_DIR=/data \
+    LOG_LEVEL=info
+
+# Expose the web server port
+EXPOSE ${PORT}
+
+# Set the entrypoint to the web application
+CMD ["python3", "-m", "web_app.server"]
