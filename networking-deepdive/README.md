@@ -14,11 +14,11 @@ This repository contains hands-on exercises to understand container networking f
 
 ### 2. Docker Networking
 
-- Understanding Docker's networking implementation
-- Default network types (bridge, host, none)
-- Custom bridge networks
-- Container-to-container communication
-- Port mapping and exposure
+- Understand Docker's default bridge network architecture
+- Learn how to access and inspect container network namespaces
+- Test container connectivity and understand network isolation
+- Configure port publishing and understand Docker's NAT implementation
+- Create custom networks and utilize DNS resolution between containers
 
 ## Learning Path
 
