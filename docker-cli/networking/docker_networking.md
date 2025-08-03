@@ -289,6 +289,7 @@ docker network rm my_app_network
 ## Summary
 
 In this lab, you learned:
+
 - How Docker creates and manages container network namespaces
 - Methods for inspecting container networking
 - How Docker uses NAT and port publishing
