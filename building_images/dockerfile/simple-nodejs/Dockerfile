@@ -15,4 +15,4 @@ COPY app.js ./
 RUN echo "This runs during the build process..." 
 
 # Set the default execution command for this container
-CMD node app.js
+CMD ["node", "app.js"]

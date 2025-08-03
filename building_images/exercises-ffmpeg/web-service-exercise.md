@@ -23,6 +23,7 @@ In this exercise, you'll learn how to create a Docker container that runs a web 
 ### Step 1: Examine the Web Application Structure
 
 The web application consists of:
+
 - A Flask-based Python web server
 - HTML/CSS/JavaScript for the frontend
 - Integration with FFmpeg for video processing

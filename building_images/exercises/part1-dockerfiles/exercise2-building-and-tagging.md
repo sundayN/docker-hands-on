@@ -61,7 +61,7 @@ docker image ls
 
 Look for your newly built image in the list:
 
-```
+```sh
 REPOSITORY         TAG       IMAGE ID       CREATED          SIZE
 my-nodejs-app      1.0       abc123def456   2 minutes ago    907MB
 ```
