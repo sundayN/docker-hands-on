@@ -20,6 +20,15 @@ This repository contains hands-on exercises to understand container networking f
 - Configure port publishing and understand Docker's NAT implementation
 - Create custom networks and utilize DNS resolution between containers
 
+### 3. Docker Volumes
+
+- Understand the different storage options in Docker (volumes, bind mounts, tmpfs)
+- Learn how to create and manage Docker volumes
+- Share data between containers using volumes
+- Implement data persistence across container restarts and removals
+- Use volume drivers for specialized storage needs
+- Apply best practices for managing container data
+
 ## Learning Path
 
 This tutorial demonstrates how Docker networking is built on top of Linux networking primitives, providing:
@@ -42,6 +51,12 @@ This tutorial demonstrates how Docker networking is built on top of Linux networ
     - Connect containers to multiple networks
     - Demonstrate container DNS resolution
     - Configure port publishing
+
+3. Docker Volumes Excercises
+    - Mounting local data to containers
+    - Persist data
+    - Share databetween containers
+    - Process media files
 
 ## Prerequisites
 
