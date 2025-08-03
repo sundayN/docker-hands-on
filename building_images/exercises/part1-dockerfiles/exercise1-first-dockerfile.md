@@ -30,14 +30,15 @@ A Dockerfile typically includes the following key instructions:
 
 ### Step 2: Create a Simple Node.js Dockerfile
 
-Navigate to the `dockerfile/simple-nodejs` directory and examine the files:
-
 ```bash
-cd /Users/sunday.nyamweno/repos/docker-hands-on/building_images/dockerfile/simple-nodejs
-ls -l
+# Clone the docker-hands-on Repo
+git clone https://github.com/BME-TI-Engineering/docker-hands-on.git
 ```
 
+Navigate to the `dockerfile/simple-nodejs` directory and examine the files in VScode
+
 You'll find:
+
 - `app.js`: A simple Node.js web application
 - `package.json`: Node.js dependencies
 - `Dockerfile`: Instructions to build the image
@@ -82,22 +83,26 @@ Let's break down what each line does:
 Now, let's create your own Dockerfile for a simple HTML page:
 
 1. Create a new directory:
+
    ```bash
    mkdir -p ~/my-first-docker
    cd ~/my-first-docker
    ```
 
 2. Create a simple HTML file named `index.html`:
+
    ```bash
    echo '<html><body><h1>My First Docker Image</h1><p>This page is served from a custom Docker image</p></body></html>' > index.html
    ```
 
 3. Create a Dockerfile:
+
    ```bash
    touch Dockerfile
    ```
 
 4. Add the following content to the Dockerfile:
+
    ```dockerfile
    # Use nginx as the base image
    FROM nginx:alpine
@@ -121,10 +126,32 @@ docker run --rm -i hadolint/hadolint < Dockerfile
 
 ## Discussion
 
-Consider these points:
-- Why do we copy `package.json` before copying the application code?
-- What is the difference between `RUN` and `CMD` instructions?
-- Why is it important to use specific versions in the `FROM` instruction instead of just `node:latest`?
+Docker Image Layers and Build Process
+
+Docker images are built using a layered architecture where each instruction in the Dockerfile creates a new layer. These layers are cached and reused during subsequent builds, which can significantly improve build performance.
+
+Key concepts:
+
+- Each layer is immutable and represents a diff of the file system changes
+- Layers are stacked on top of each other to form the final image
+- Only modified layers need to be rebuilt, saving time and resources
+- The order of commands matters: frequently changing items should come later
+
+Best practices:
+
+- Group related commands using RUN with && to reduce layer count
+- Use .dockerignore to exclude unnecessary files
+- Place infrequently changing commands (like dependency installation) early
+- Place frequently changing commands (like source code copying) later
+
+For more information on image layering and build optimization, refer to the official Docker documentation:
+https://docs.docker.com/build/guide/layers/
+
+## Questions
+
+- Why do we copy `package.json` before copying the application code? HINT: Layers
+- What is the difference between `RUN` and `CMD` instructions? HINT: image vs container
+- Why is it important to use specific versions in the `FROM` instruction instead of just `node:latest`? HINT: compatibility
 
 ## Next Steps
 
