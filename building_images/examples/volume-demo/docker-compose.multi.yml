@@ -1,0 +1,31 @@
+version: '3'
+services:
+  web:
+    image: node:14-alpine
+    command: sh -c "cd /app && npm install && npm start"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind mount for development
+      - ./app:/app
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_USER=postgres
+      - DB_PASS=example
+      - DB_NAME=demo
+  
+  db:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_PASSWORD=example
+      - POSTGRES_DB=demo
+    volumes:
+      # Named volume for database data
+      - postgres-data:/var/lib/postgresql/data
+      # Bind mount for initialization scripts
+      - ./init-scripts:/docker-entrypoint-initdb.d
+
+volumes:
+  postgres-data:

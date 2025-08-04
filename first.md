@@ -9,6 +9,7 @@ Welcome to the Docker hands-on lab! This introductory exercise will familiarize 
 Before we dive into commands, it's important to understand two core Docker concepts:
 
 **Docker Image:**
+
 - An image is a read-only template that contains a set of instructions for creating a container
 - Think of it as a "snapshot" or blueprint of an application and its environment
 - Images include the application code, runtime, libraries, environment variables, and configuration files
@@ -16,6 +17,7 @@ Before we dive into commands, it's important to understand two core Docker conce
 - Examples: ubuntu:20.04, nginx:latest, mysql:5.7
 
 **Docker Container:**
+
 - A container is a running instance of an image
 - If an image is like a class in programming, a container is like an object created from that class
 - Containers are lightweight and isolated but share the host's OS kernel

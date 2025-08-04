@@ -34,51 +34,38 @@ Let's explore each option using Docker Compose.
 Named volumes are the preferred way to persist data in Docker:
 
 1. Create a project directory:
+
    ```bash
-   mkdir -p ~/volume-demo
-   cd ~/volume-demo
+   cd ~/docker-hands-on/building_images/examples/volume-demo
    ```
 
-2. Create a Docker Compose file with a named volume:
-   ```bash
-   cat > docker-compose.volume.yml << 'EOF'
-   version: '3'
-   services:
-     db:
-       image: postgres:13-alpine
-       environment:
-         - POSTGRES_PASSWORD=example
-       volumes:
-         - postgres-data:/var/lib/postgresql/data
-   
-   volumes:
-     postgres-data:
-   EOF
-   ```
+2. Start the container:
 
-3. Start the container:
    ```bash
    docker compose -f docker-compose.volume.yml up -d
    ```
 
-4. Create a test table and insert data:
-   ```bash
-   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "CREATE TABLE test (id serial PRIMARY KEY, name VARCHAR(50));"
-   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "INSERT INTO test (name) VALUES ('Persistent Data');"
-   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
-   ```
+3. Create a test table and insert data:
 
-5. Stop and remove the container:
+  ```bash
+  docker compose -f docker-compose.volume.yml exec -T db psql -U postgres < init-data.sql
+  ```
+
+
+4. Stop and remove the container:
+
    ```bash
    docker compose -f docker-compose.volume.yml down
    ```
 
-6. Start the container again:
+5. Start the container again:
+
    ```bash
    docker compose -f docker-compose.volume.yml up -d
    ```
 
-7. Verify the data is still there:
+6. Verify the data is still there:
+
    ```bash
    docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
    ```
@@ -103,53 +90,28 @@ You'll see the volume's mount point on the host, which is where Docker stores th
 
 Bind mounts are useful for development workflows, allowing you to edit files on the host and see changes immediately in the container:
 
-1. Create a simple web application:
-   ```bash
-   mkdir -p web-app
-   cat > web-app/index.html << 'EOF'
-   <!DOCTYPE html>
-   <html>
-   <head>
-     <title>Bind Mount Demo</title>
-   </head>
-   <body>
-     <h1>Hello from a bind-mounted file!</h1>
-     <p>Edit this file on your host to see changes immediately.</p>
-   </body>
-   </html>
-   EOF
-   ```
+1. Inspect the`docker-compose.bind.yml` and the HTML file in the web-app/. folder
 
-2. Create a Docker Compose file with a bind mount:
-   ```bash
-   cat > docker-compose.bind.yml << 'EOF'
-   version: '3'
-   services:
-     web:
-       image: nginx:alpine
-       ports:
-         - "8080:80"
-       volumes:
-         - ./web-app:/usr/share/nginx/html
-   EOF
-   ```
+2. Start the container:
 
-3. Start the container:
    ```bash
    docker compose -f docker-compose.bind.yml up -d
    ```
 
-4. Access the web application:
+3. Access the web application:
+
    ```bash
    curl http://localhost:8080
    ```
 
-5. Modify the file on your host:
+4. Modify the file on your host or in VScode:
+
    ```bash
    echo "<h2>This change is immediately visible!</h2>" >> web-app/index.html
    ```
 
-6. Access the application again to see the change:
+5. Access the application again to see the change:
+
    ```bash
    curl http://localhost:8080
    ```
@@ -160,223 +122,51 @@ The change is immediately visible without rebuilding or restarting the container
 
 Let's create a more realistic example with different volume types:
 
-1. Create a Docker Compose file for a web application with database:
-   ```bash
-   cat > docker-compose.multi.yml << 'EOF'
-   version: '3'
-   services:
-     web:
-       image: node:14-alpine
-       command: sh -c "cd /app && npm install && npm start"
-       ports:
-         - "3000:3000"
-       volumes:
-         # Bind mount for development
-         - ./app:/app
-       depends_on:
-         - db
-       environment:
-         - DB_HOST=db
-         - DB_USER=postgres
-         - DB_PASS=example
-         - DB_NAME=demo
-     
-     db:
-       image: postgres:13-alpine
-       environment:
-         - POSTGRES_PASSWORD=example
-         - POSTGRES_DB=demo
-       volumes:
-         # Named volume for database data
-         - postgres-data:/var/lib/postgresql/data
-         # Bind mount for initialization scripts
-         - ./init-scripts:/docker-entrypoint-initdb.d
-   
-   volumes:
-     postgres-data:
-   EOF
-   ```
+1. Review the `docker-compose.multi.yml` for a web application with database:
 
-2. Create the application directory and files:
-   ```bash
-   mkdir -p app init-scripts
-   ```
+2. Start the application:
 
-3. Create a package.json file:
-   ```bash
-   cat > app/package.json << 'EOF'
-   {
-     "name": "volume-demo-app",
-     "version": "1.0.0",
-     "description": "Demo app for Docker Compose volumes",
-     "main": "server.js",
-     "scripts": {
-       "start": "node server.js"
-     },
-     "dependencies": {
-       "express": "^4.17.1",
-       "pg": "^8.7.1"
-     }
-   }
-   EOF
-   ```
-
-4. Create a simple Node.js application:
-   ```bash
-   cat > app/server.js << 'EOF'
-   const express = require('express');
-   const { Pool } = require('pg');
-   
-   const app = express();
-   const port = 3000;
-   
-   // Database connection
-   const pool = new Pool({
-     host: process.env.DB_HOST,
-     user: process.env.DB_USER || 'postgres',
-     password: process.env.DB_PASS,
-     database: process.env.DB_NAME || 'demo'
-   });
-   
-   // Routes
-   app.get('/', async (req, res) => {
-     res.send(`
-       <h1>Volume Demo App</h1>
-       <p>A simple app demonstrating Docker volumes</p>
-       <a href="/data">View Data</a>
-     `);
-   });
-   
-   app.get('/data', async (req, res) => {
-     try {
-       const result = await pool.query('SELECT * FROM demo_table');
-       let tableHtml = '<h2>Data from PostgreSQL:</h2>';
-       tableHtml += '<table border="1"><tr><th>ID</th><th>Message</th><th>Created At</th></tr>';
-       
-       result.rows.forEach(row => {
-         tableHtml += `<tr><td>${row.id}</td><td>${row.message}</td><td>${row.created_at}</td></tr>`;
-       });
-       
-       tableHtml += '</table>';
-       res.send(`
-         <h1>Volume Demo App - Data</h1>
-         ${tableHtml}
-         <p><a href="/">Back to Home</a></p>
-       `);
-     } catch (err) {
-       res.status(500).send(`Database error: ${err.message}`);
-     }
-   });
-   
-   // Start server
-   app.listen(port, () => {
-     console.log(`App listening at http://localhost:${port}`);
-   });
-   EOF
-   ```
-
-5. Create a database initialization script:
-   ```bash
-   cat > init-scripts/01-init.sql << 'EOF'
-   -- Create demo table
-   CREATE TABLE demo_table (
-     id SERIAL PRIMARY KEY,
-     message VARCHAR(100) NOT NULL,
-     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-   );
-   
-   -- Insert some initial data
-   INSERT INTO demo_table (message) VALUES 
-     ('First message - stored in a volume'),
-     ('Second message - persists across restarts'),
-     ('Third message - safe from container removal');
-   EOF
-   ```
-
-6. Start the application:
    ```bash
    docker compose -f docker-compose.multi.yml up -d
    ```
 
-7. Access the application:
+3. Access the application:
+
    ```bash
    curl http://localhost:3000/data
    ```
 
 This example demonstrates:
+
 - A named volume for database data persistence
 - A bind mount for the application code (development workflow)
 - A bind mount for database initialization scripts
 
-### Step 6: Volume Access Control
-
-In production environments, you often need to control file ownership and permissions:
-
-1. Create a Docker Compose file with user-specific volume settings:
-   ```bash
-   cat > docker-compose.permissions.yml << 'EOF'
-   version: '3'
-   services:
-     app:
-       image: node:14-alpine
-       user: "1000:1000"  # Specify user:group IDs
-       volumes:
-         - ./data:/app/data
-       command: sh -c "id && ls -la /app/data && echo 'Hello, world!' > /app/data/output.txt && ls -la /app/data"
-   EOF
-   ```
-
-2. Create the data directory:
-   ```bash
-   mkdir -p data
-   ```
-
-3. Run the container:
-   ```bash
-   docker compose -f docker-compose.permissions.yml up
-   ```
-
-4. Check the ownership of the created file:
-   ```bash
-   ls -la data/
-   ```
-
-### Step 7: Volume Drivers
+### Step 6: Volume Drivers
 
 Docker supports volume drivers for specialized storage needs. Let's demonstrate the local driver with options:
 
-```bash
-cat > docker-compose.drivers.yml << 'EOF'
-version: '3'
-services:
-  app:
-    image: alpine
-    volumes:
-      - data-volume:/data
-    command: sh -c "echo 'Testing volume driver' > /data/test.txt && cat /data/test.txt"
+1. Review the `docker-compose.drivers.yml` << 'EOF'
 
-volumes:
-  data-volume:
-    driver: local
-    driver_opts:
-      type: 'none'
-      o: 'bind'
-      device: '${PWD}/local-driver-data'
-EOF
-```
+2. Create the local directory and run the container:
 
-Create the local directory and run the container:
+    ```bash
+    mkdir -p local-driver-data
+    docker compose -f docker-compose.drivers.yml up
+    ```
 
-```bash
-mkdir -p local-driver-data
-docker compose -f docker-compose.drivers.yml up
-```
+3. Confirm that the contents of the `service: app` are in the `local-driver-data` folder.
 
-### Step 8: Volume Backup and Restore
+What do you expect to happen to the data when the volume is deleted?
+
+or more information onf Volume driver otions Refer th the [Use a volome driver](https://docs.docker.com/engine/storage/volumes/#use-a-volume-driver) in the official documentation
+
+### Step 7: Volume Backup and Restore
 
 Volumes can be backed up and restored:
 
 1. Create a backup:
+
    ```bash
    # Identify the volume to back up
    docker volume ls
@@ -386,6 +176,7 @@ Volumes can be backed up and restored:
    ```
 
 2. Restore from backup:
+
    ```bash
    # Create a new volume
    docker volume create restored-postgres
@@ -402,7 +193,6 @@ Clean up all resources:
 docker compose -f docker-compose.volume.yml down -v
 docker compose -f docker-compose.bind.yml down
 docker compose -f docker-compose.multi.yml down -v
-docker compose -f docker-compose.permissions.yml down
 docker compose -f docker-compose.drivers.yml down -v
 
 # Remove backup volume if needed
@@ -412,10 +202,77 @@ docker volume rm restored-postgres
 ## Discussion
 
 Consider these points:
+
 - When would you use a named volume versus a bind mount?
 - What are the security implications of different volume types?
 - How do volume permissions affect your containerized applications?
 - What strategies can you employ for backing up volume data in a production environment?
+
+<details>
+<summary> <h2>Sample answers </h2></summary>
+
+### Named Volumes vs. Bind Mounts
+
+- **Named volumes** are best for:
+  - Production environments where data persistence is needed
+  - When the exact location of data on the host isn't important
+  - When you need Docker to manage the data lifecycle
+  - When you want portability across different hosts
+
+- **Bind mounts** are ideal for:
+  - Development workflows where you need to edit files in real-time
+  - When you need to access specific files/directories on the host
+  - Sharing configuration files between host and containers
+  - When the host file location is important
+
+### Security Implications
+
+- **Named volumes**:
+  - More secure since they're managed by Docker
+  - Isolated from other host processes
+  - Better container-to-host isolation
+  - Easier to apply volume-specific permissions
+
+- **Bind mounts**:
+  - Expose host filesystem to containers
+  - Risk of container processes modifying critical host files
+  - Can create permission conflicts between host and container users
+  - May inadvertently expose sensitive host data
+
+### Volume Permissions
+
+- Container processes run as specific users, which affects volume access
+- Permission issues commonly occur when:
+  - Host and container users have different UIDs/GIDs
+  - Volumes mounted from hosts with different permission models
+  - Applications inside containers expect specific ownership patterns
+- Solutions include:
+  - Setting appropriate user/group in Dockerfile
+  - Using `user` directive in compose files
+  - Setting permissions explicitly in entrypoint scripts
+  - Using volume options like `:z` and `:Z` for SELinux contexts
+
+### Backup Strategies for Production
+
+- **Consistent backups**:
+  - Use database-aware tools (like `pg_dump` for PostgreSQL)
+  - Implement application-level consistency mechanisms
+  
+- **Regular backup methods**:
+  - Scheduled container-based backup jobs
+  - Volume snapshots (if supported by volume driver)
+  - Host-level backups of volume directories
+  
+- **Advanced approaches**:
+  - Replication across multiple volume instances
+  - Cloud provider snapshot mechanisms
+  - Integration with enterprise backup systems
+  - Automated testing of backup restoration
+
+</details>
+
+The choice of strategy depends on your recovery time objectives (RTO) and recovery point objectives (RPO) for the specific application.
+
 
 ## Next Steps
 
