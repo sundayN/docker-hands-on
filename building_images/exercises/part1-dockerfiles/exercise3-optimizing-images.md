@@ -33,16 +33,19 @@ docker image history my-nodejs-app:1.0
 Let's modify our Node.js Dockerfile to use a more lightweight base image:
 
 1. Navigate to the Node.js app directory:
+
    ```bash
-   cd /Users/sunday.nyamweno/repos/docker-hands-on/building_images/dockerfile/simple-nodejs
+   cd ~/docker-hands-on/building_images/dockerfile/simple-nodejs
    ```
 
-2. Create a new optimized Dockerfile:
+2. Create a new optimized Dockerfile either on the CLI or in VScode:
+
    ```bash
    touch Dockerfile.optimized
    ```
 
 3. Add this content:
+
    ```dockerfile
    # Use a more specific and lightweight base image
    FROM node:14-alpine
@@ -62,11 +65,13 @@ Let's modify our Node.js Dockerfile to use a more lightweight base image:
    ```
 
 4. Build the optimized image:
+
    ```bash
    docker build -f Dockerfile.optimized -t my-nodejs-app:optimized .
    ```
 
 5. Compare the sizes:
+
    ```bash
    docker image ls my-nodejs-app
    ```
@@ -93,6 +98,7 @@ The `.dockerignore` file allows you to exclude files and directories from the bu
    ```
 
 3. Build the image again:
+
    ```bash
    docker build -f Dockerfile.optimized -t my-nodejs-app:optimized-v2 .
    ```
@@ -106,16 +112,19 @@ Each `RUN` instruction creates a new layer. Combining related commands reduces t
 Let's optimize the Python Dockerfile:
 
 1. Navigate to the Python directory:
+
    ```bash
-   cd /Users/sunday.nyamweno/repos/docker-hands-on/building_images/dockerfile/simple-python3
+   cd ~/docker-hands-on/building_images/dockerfile/simple-python3
    ```
 
 2. Create an optimized Dockerfile:
+
    ```bash
    touch Dockerfile.optimized
    ```
 
 3. Add this content:
+
    ```dockerfile
    # Use a lightweight Python image
    FROM python:3.9-slim

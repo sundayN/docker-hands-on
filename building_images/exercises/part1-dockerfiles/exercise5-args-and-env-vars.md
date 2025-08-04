@@ -29,12 +29,14 @@ Docker provides mechanisms for making your images configurable both at build tim
 Let's create a Dockerfile that uses build arguments:
 
 1. Create a new directory:
+
    ```bash
-   mkdir -p ~/configurable-app
-   cd ~/configurable-app
+   mkdir -p ./configurable-app
+   cd ./configurable-app
    ```
 
 2. Create a Dockerfile that accepts build arguments:
+
    ```bash
    cat > Dockerfile << 'EOF'
    # Use build arguments to select base image version
@@ -71,6 +73,7 @@ Let's create a Dockerfile that uses build arguments:
    ```
 
 3. Create a simple Node.js application:
+
    ```bash
    cat > index.js << 'EOF'
    const express = require('express');
@@ -94,6 +97,7 @@ Let's create a Dockerfile that uses build arguments:
    ```
 
 4. Create a package.json file:
+
    ```bash
    cat > package.json << 'EOF'
    {
@@ -115,11 +119,13 @@ Let's create a Dockerfile that uses build arguments:
    ```
 
 5. Build with default arguments:
+
    ```bash
    docker build -t config-app:default .
    ```
 
 6. Build with custom arguments:
+
    ```bash
    docker build \
      --build-arg NODE_VERSION=16 \
@@ -131,27 +137,35 @@ Let's create a Dockerfile that uses build arguments:
 ### Step 3: Working with Environment Variables (ENV)
 
 1. Run a container with the default image:
+
    ```bash
    docker run -d -p 3000:3000 --name config-default config-app:default
    ```
 
 2. Run a container with custom environment variables:
+
    ```bash
-   docker run -d -p 8000:8000 \
-     -e PORT=8000 \
-     -e MESSAGE="This message was set at runtime!" \
-     --name config-custom config-app:default
+   docker run -d -p 8000:8000 -e PORT=8000 -e MESSAGE="This message was set at runtime" --name config-custom config-app:dev
    ```
 
 3. Access both containers:
+
    ```bash
    curl http://localhost:3000
    curl http://localhost:8000
    ```
 
+4. Inspect the containers to see the ENV variables in use
+
+   ```sh
+   docker inspect config-app:default | jq '.[0].Config.Env'
+   docker inspect config-app:dev | jq '.[0].Config.Env'
+   ```
+
 ### Step 4: Using Environment Variable Files
 
 1. Create an environment variable file:
+
    ```bash
    cat > prod.env << 'EOF'
    PORT=5000
@@ -161,6 +175,7 @@ Let's create a Dockerfile that uses build arguments:
    ```
 
 2. Run a container using the env file:
+
    ```bash
    docker run -d -p 5000:5000 \
      --env-file prod.env \
@@ -168,114 +183,12 @@ Let's create a Dockerfile that uses build arguments:
    ```
 
 3. Access the container:
+
    ```bash
    curl http://localhost:5000
    ```
 
-### Step 5: Environment Variables in Docker Compose
-
-Environment variables are particularly useful in Docker Compose files. Let's create a simple example:
-
-1. Create a docker-compose.yml file:
-   ```bash
-   cat > docker-compose.yml << 'EOF'
-   version: '3'
-   services:
-     app:
-       build:
-         context: .
-         args:
-           - NODE_ENV=development
-       environment:
-         - MESSAGE=Message from Docker Compose
-         - PORT=4000
-       ports:
-         - "4000:4000"
-   EOF
-   ```
-
-2. Start the service:
-   ```bash
-   docker-compose up -d
-   ```
-
-3. Access the service:
-   ```bash
-   curl http://localhost:4000
-   ```
-
-### Step 6: Default Values and Variable Substitution
-
-Let's explore more advanced usage of environment variables:
-
-1. Create a script that uses default values:
-   ```bash
-   cat > advanced.js << 'EOF'
-   const express = require('express');
-   const app = express();
-
-   // Using default values with logical OR
-   const port = process.env.PORT || 3000;
-   
-   // Using default values with destructuring and default parameters
-   const { 
-     MESSAGE = 'Default Message',
-     NODE_ENV = 'development',
-     LOG_LEVEL = 'info'
-   } = process.env;
-
-   app.get('/', (req, res) => {
-     res.send(`
-       <h1>${MESSAGE}</h1>
-       <p>Environment: ${NODE_ENV}</p>
-       <p>Log Level: ${LOG_LEVEL}</p>
-     `);
-   });
-
-   app.listen(port, () => {
-     console.log(`App running on port ${port}`);
-   });
-   EOF
-   ```
-
-2. Create a Dockerfile for this script:
-   ```bash
-   cat > Dockerfile.advanced << 'EOF'
-   FROM node:14-alpine
-
-   WORKDIR /app
-
-   COPY package*.json ./
-   RUN npm install --production
-
-   COPY advanced.js ./index.js
-
-   # Set default environment variables
-   ENV PORT=3000 \
-       NODE_ENV=production \
-       LOG_LEVEL=info
-
-   EXPOSE ${PORT}
-
-   CMD ["node", "index.js"]
-   EOF
-   ```
-
-3. Build and run the advanced image:
-   ```bash
-   docker build -f Dockerfile.advanced -t config-app:advanced .
-   docker run -d -p 7000:3000 --name config-advanced config-app:advanced
-   ```
-
-4. Override just one environment variable:
-   ```bash
-   docker run -d -p 7001:3001 \
-     -e PORT=3001 \
-     -e MESSAGE="Custom message, but using default LOG_LEVEL" \
-     --name config-override config-app:advanced
-   ```
-
-### Step 7: Security Considerations
+### Step 6: Security Considerations
 
 Some best practices for sensitive information:
 
@@ -291,10 +204,42 @@ Some best practices for sensitive information:
 ## Discussion
 
 Consider these points:
+
 - When would you use ARG vs ENV in your Dockerfiles?
 - What are the security implications of using environment variables for secrets?
 - How can you check what environment variables are set in a running container?
 - What's the advantage of using an env file over individual -e flags?
+
+## Answers
+
+### When would you use ARG vs ENV in your Dockerfiles?
+
+- Use **ARG** for build-time configuration that varies between builds but isn't needed at runtime
+- Use **ENV** for variables that need to be available during both build and runtime
+- ARG values don't persist in the final image, while ENV values do
+- Convert important ARG values to ENV if they need to be accessible to the running application
+
+### What are the security implications of using environment variables for secrets?
+
+- Environment variables are visible via `docker inspect` commands
+- They can be accidentally logged or exposed in error messages
+- They're accessible to any process running in the container
+- For sensitive data, prefer Docker secrets, mounted volumes with restricted permissions, or dedicated secret management tools
+
+### How can you check what environment variables are set in a running container?
+
+- Run `docker exec <container_name> env` to see all environment variables
+- Use `docker exec <container_name> printenv VARIABLE_NAME` to check a specific variable
+- Examine the "Config.Env" section in `docker inspect <container_name>` output
+- Look at the process environment inside the container using tools like `ps e`
+
+### What's the advantage of using an env file over individual -e flags?
+
+- Better organization and readability for multiple variables
+- Easier to maintain, version control, and document
+- Simplifies deployment across different environments (dev, staging, prod)
+- Reduces command length and complexity when many variables are needed
+- Makes configuration changes more visible in source control
 
 ## Next Steps
 

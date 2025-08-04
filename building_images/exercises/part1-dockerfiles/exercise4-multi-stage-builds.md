@@ -21,6 +21,7 @@ Multi-stage builds are a powerful feature in Docker that allows you to use multi
 ### Step 1: Understanding Multi-stage Builds
 
 In a multi-stage build:
+
 1. The first stage builds/compiles the application
 2. The second stage copies only the artifacts needed from the first stage
 3. The final image contains only what's necessary to run the application
@@ -32,12 +33,21 @@ This produces much smaller images, especially for compiled languages like Go, Ru
 Let's create a simple Go application to demonstrate multi-stage builds:
 
 1. Create a new directory:
+
    ```bash
-   mkdir -p ~/go-app
-   cd ~/go-app
+   mkdir -p ./go-app
+   cd ./go-app
    ```
 
-2. Create a simple Go web server (`main.go`):
+2. Create a `go.mod` file in the same directory:
+
+   ```bash
+   echo 'module go-app
+   go 1.16' > go.mod
+   ```
+
+3. Create a simple Go web server (`main.go`):
+
    ```bash
    cat > main.go << 'EOF'
    package main
@@ -70,6 +80,8 @@ FROM golang:1.16
 
 WORKDIR /app
 
+COPY go.mod .
+
 COPY main.go .
 
 RUN go build -o server .
@@ -96,6 +108,8 @@ cat > Dockerfile.multi << 'EOF'
 FROM golang:1.16 AS builder
 
 WORKDIR /app
+
+COPY go.mod .
 
 COPY main.go .
 
@@ -142,6 +156,8 @@ cat > Dockerfile.distroless << 'EOF'
 FROM golang:1.16 AS builder
 
 WORKDIR /app
+
+COPY go.mod .
 
 COPY main.go .
 
@@ -190,6 +206,7 @@ docker run -d -p 8083:8080 --name go-distroless go-app:distroless
 ```
 
 Test each endpoint:
+
 ```bash
 curl http://localhost:8081
 curl http://localhost:8082
@@ -205,11 +222,13 @@ Here are some advanced techniques for multi-stage builds:
 2. **Multiple FROM statements**: You can have multiple FROM statements to use different base images for different parts of your build.
 
 3. **Selective copying**: You can copy specific artifacts from one stage to another:
+
    ```dockerfile
    COPY --from=builder /app/build/libs/mylib.jar /app/
    ```
 
 4. **Using external images**: You can copy from a completely separate image:
+
    ```dockerfile
    COPY --from=nginx:latest /etc/nginx/nginx.conf /nginx.conf
    ```
@@ -217,10 +236,48 @@ Here are some advanced techniques for multi-stage builds:
 ## Discussion
 
 Consider these points:
+
 - Why is image size important in a production environment?
 - What are the security benefits of multi-stage builds?
 - What types of applications benefit most from multi-stage builds?
 - What are the trade-offs of using distroless images vs. alpine images?
+
+
+## Discussion Answers
+
+### Why is image size important in a production environment?
+
+- Smaller images transfer faster, reducing deployment time
+- Reduced storage requirements in registries and hosts
+- Faster container startup times, improving scaling and recovery
+- Smaller attack surface with fewer unnecessary components
+- Lower resource consumption and bandwidth costs
+- Improved CI/CD pipeline efficiency
+
+### What are the security benefits of multi-stage builds?
+
+- Build tools and dependencies are excluded from the final image
+- Reduced attack surface with fewer installed packages
+- Build-time secrets don't persist in the runtime image
+- Follows the principle of least privilege
+- Smaller images are easier and faster to scan for vulnerabilities
+
+### What types of applications benefit most from multi-stage builds?
+
+- Compiled languages (Go, Rust, C/C++, Java)
+- Applications with complex build dependencies but simple runtime needs
+- Frontend applications requiring build tools (npm, webpack)
+- Applications with large development dependencies
+- Any application where keeping the runtime environment minimal is important
+
+### What are the trade-offs of using distroless images vs. alpine images?
+
+- **Distroless advantages**: Extremely minimal, no shell/package manager, smallest attack surface
+- **Distroless disadvantages**: Difficult to debug (no shell), can't install packages at runtime
+- **Alpine advantages**: Small but includes basic utilities, has package manager for runtime installs
+- **Alpine disadvantages**: Uses musl libc instead of glibc (potential compatibility issues)
+- Alpine provides better debugging and troubleshooting capabilities
+- Distroless offers superior security posture with fewer components
 
 ## Next Steps
 
