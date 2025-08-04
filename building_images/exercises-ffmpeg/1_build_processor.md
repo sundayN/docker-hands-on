@@ -21,11 +21,12 @@ docker build -t ffmpeg-processor .
 The container expects video files to be mounted to the `/data` volume:
 
 ```bash
-# Process a video with default output location
-docker run -v /path/to/local/videos:/data ffmpeg-processor:latest /data/input.mp4
+# Process a video with default output location (default: input location)
+docker run -v  ../../docker-cli/volumes/data:/data fmpeg-processor:latest /data/park.ts
 
 # Process a video with custom output location
-docker run -v /path/to/local/videos:/data -v /path/to/output:/output ffmpeg-processor:latest /data/input.mp4 /output
+mkdir -p ./output
+docker run -v  ../../docker-cli/volumes/data:/data -v ./output:/output ffmpeg-processor:latest /data/park.ts /output
 ```
 
 ## Video Processing Operations

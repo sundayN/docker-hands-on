@@ -1,9 +1,7 @@
 FROM ubuntu:22.04
 
-# Avoid prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install FFmpeg and other required tools
 RUN apt-get update && apt-get install -y \
     ffmpeg \
     python3 \
@@ -12,17 +10,14 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Set up working directory
-WORKDIR /app
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
 
-# Copy the script file
+WORKDIR /app
 COPY video_processor.py .
 
-# Install Python dependencies
-RUN pip3 install --no-cache-dir moviepy
-
-# Create volume mount point for input/output files
 VOLUME /data
+VOLUME /output
 
-# Set default command
-CMD ["python3", "video_processor.py"]
+# Set the default command to run your script
+ENTRYPOINT ["python3", "video_processor.py"]
