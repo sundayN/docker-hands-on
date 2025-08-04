@@ -33,7 +33,7 @@ Let's explore each option using Docker Compose.
 
 Named volumes are the preferred way to persist data in Docker:
 
-1. Create a project directory:
+1. Inspect the project directory:
 
    ```bash
    cd ~/docker-hands-on/building_images/examples/volume-demo

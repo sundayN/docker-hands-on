@@ -1,0 +1,11 @@
+version: '3'
+services:
+  app:
+    command: npm run dev
+    volumes:
+      - ./app:/app
+      - /app/node_modules
+    environment:
+      - DEBUG=app:*
+    ports:
+      - "9229:9229"  # Node.js debugging port

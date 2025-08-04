@@ -1,0 +1,16 @@
+{
+  "name": "env-demo-app",
+  "version": "1.0.0",
+  "description": "Demo app for environment configurations",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.17.1"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.12"
+  }
+}
