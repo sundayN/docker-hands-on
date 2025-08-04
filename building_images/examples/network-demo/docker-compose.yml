@@ -1,0 +1,16 @@
+version: '3'
+services:
+  service1:
+    image: alpine
+    command: sh -c "ping -c 5 service2 && ping -c 5 service3"
+    depends_on:
+      - service2
+      - service3
+  
+  service2:
+    image: alpine
+    command: sleep 60
+  
+  service3:
+    image: alpine
+    command: sleep 60

@@ -1,0 +1,18 @@
+version: '3'
+services:
+  web:
+    image: alpine
+    command: sh -c "echo 'Web service waiting for API...' && sleep 5 && wget -O- api:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+  
+  api:
+    image: python:3.9-alpine
+    command: sh -c "echo 'API starting (takes 10 seconds)...' && sleep 10 && python -m http.server 8000"
+    healthcheck:
+      test: ["CMD", "wget", "-O-", "http://localhost:8000"]
+      interval: 2s
+      timeout: 5s
+      retries: 5
+      start_period: 5s

@@ -33,7 +33,7 @@ Docker Compose solves several problems:
 Let's examine a basic `docker-compose.yml` file:
 
 ```bash
-cd /Users/sunday.nyamweno/repos/docker-hands-on/building_images/compose
+cd ~/docker-hands-on/building_images/compose
 cat docker-compose.yml
 ```
 
@@ -58,6 +58,10 @@ Key components:
 - `ports`: Maps host ports to container ports
 - `image`: Specifies an existing Docker image to use
 
+> [!NOTE]
+>
+> The version field in docker-compose was deprecated with the introduction of Docker Compose V2 in 2021. With Compose V2, the version field is no longer required as Docker automatically uses the latest supported format. You can safely remove it from your compose file when using newer Docker versions, though it's still supported for backward compatibility.
+
 ### Step 3: Understanding the Application
 
 This compose file sets up a simple web application with Redis. Let's look at the web application code:
@@ -77,6 +81,7 @@ docker compose up -d
 ```
 
 This command:
+
 1. Creates a network for your application
 2. Builds the web image if needed
 3. Pulls the redis:alpine image if needed
@@ -138,119 +143,21 @@ docker compose down -v
 
 Let's create a simple two-container setup:
 
-1. Create a new directory:
+1. Change to the directoty with the Node.js version of the website treacker
 
-   ```bash
-   mkdir -p ~/my-compose-app
-   cd ~/my-compose-app
-   ```
+    Note this docker compose file uses a named volume.
 
-2. Create a simple web application:
-   ```bash
-   cat > app.js << 'EOF'
-   const express = require('express');
-   const { MongoClient } = require('mongodb');
+    ```bash
+    cd  ~/docker-hands-on/building_images/examples/my-compose-app
+    ```
 
-   const app = express();
-   const port = process.env.PORT || 3000;
-   const mongoUrl = process.env.MONGO_URL || 'mongodb://mongo:27017';
-   
-   app.get('/', async (req, res) => {
-     let client;
-     try {
-       client = await MongoClient.connect(mongoUrl);
-       const db = client.db('test');
-       const collection = db.collection('visits');
-       
-       await collection.updateOne(
-         { id: 'counter' },
-         { $inc: { count: 1 } },
-         { upsert: true }
-       );
-       
-       const result = await collection.findOne({ id: 'counter' });
-       
-       res.send(`<h1>Hello from Docker Compose!</h1><p>You've visited this page ${result.count} times.</p>`);
-     } catch (err) {
-       res.send(`<h1>Error</h1><p>${err.message}</p>`);
-     } finally {
-       if (client) client.close();
-     }
-   });
-   
-   app.listen(port, () => {
-     console.log(`App listening at http://localhost:${port}`);
-   });
-   EOF
-   ```
-
-3. Create a package.json file:
-
-   ```bash
-   cat > package.json << 'EOF'
-   {
-     "name": "my-compose-app",
-     "version": "1.0.0",
-     "description": "Simple app for Docker Compose demo",
-     "main": "app.js",
-     "dependencies": {
-       "express": "^4.17.1",
-       "mongodb": "^4.1.0"
-     }
-   }
-   EOF
-   ```
-
-4. Create a Dockerfile:
-
-   ```bash
-   cat > Dockerfile << 'EOF'
-   FROM node:14-alpine
-
-   WORKDIR /app
-
-   COPY package*.json ./
-   RUN npm install
-
-   COPY app.js ./
-
-   EXPOSE 3000
-
-   CMD ["node", "app.js"]
-   EOF
-   ```
-
-5. Create a docker-compose.yml file:
-
-   ```bash
-   cat > docker-compose.yml << 'EOF'
-   version: '3'
-   services:
-     web:
-       build: .
-       ports:
-         - "3000:3000"
-       environment:
-         - MONGO_URL=mongodb://mongo:27017
-       depends_on:
-         - mongo
-     mongo:
-       image: mongo:4.4
-       volumes:
-         - mongo-data:/data/db
-   
-   volumes:
-     mongo-data:
-   EOF
-   ```
-
-6. Start the application:
+2. Start the application:
 
    ```bash
    docker compose up -d
    ```
 
-7. Access your application:
+3. Access your application:
 
    ```bash
    curl http://localhost:3000

@@ -1,0 +1,11 @@
+version: '3'
+services:
+  web:
+    image: alpine
+    command: sh -c "echo 'Web service waiting for API...' && sleep 5 && wget -O- api:8000 || echo 'API service not ready'"
+    depends_on:
+      - api
+  
+  api:
+    image: python:3.9-alpine
+    command: sh -c "echo 'API starting (takes 10 seconds)...' && sleep 10 && python -m http.server 8000"

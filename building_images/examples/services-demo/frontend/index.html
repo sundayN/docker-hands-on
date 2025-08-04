@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multi-Service Application</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    .card { background: #f4f4f4; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Multi-Service Application</h1>
+    <div class="card">
+      <h2>Frontend Service</h2>
+      <p>This is served by the Nginx container.</p>
+    </div>
+    <div class="card">
+      <h2>API Status</h2>
+      <div id="api-status">Checking API connection...</div>
+    </div>
+    <div class="card">
+      <h2>Database Status</h2>
+      <div id="db-status">Checking database connection...</div>
+    </div>
+  </div>
+
+  <script>
+    // Simple function to check API status
+    fetch('http://localhost:3000/status')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('api-status').innerText = `API is ${data.status}`;
+        document.getElementById('db-status').innerText = `Database is ${data.dbStatus}`;
+      })
+      .catch(err => {
+        document.getElementById('api-status').innerText = `API connection failed: ${err}`;
+      });
+  </script>
+</body>
+</html>

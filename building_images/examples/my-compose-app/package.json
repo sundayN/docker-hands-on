@@ -1,0 +1,10 @@
+{
+  "name": "my-compose-app",
+  "version": "1.0.0",
+  "description": "Simple app for Docker Compose demo",
+  "main": "app.js",
+  "dependencies": {
+    "express": "^4.17.1",
+    "mongodb": "^4.1.0"
+  }
+}

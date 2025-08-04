@@ -1,0 +1,26 @@
+version: '3'
+services:
+  frontend:
+    image: nginx:alpine
+    networks:
+      - frontend-network
+  
+  backend:
+    image: alpine
+    command: sh -c "while true; do sleep 1; done"
+    networks:
+      - frontend-network
+      - backend-network
+  
+  database:
+    image: alpine
+    command: sh -c "while true; do sleep 1; done"
+    networks:
+      - backend-network
+
+networks:
+  frontend-network:
+    driver: bridge
+  
+  backend-network:
+    driver: bridge

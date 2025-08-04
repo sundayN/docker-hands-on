@@ -1,0 +1,19 @@
+version: '3'
+services:
+  service1:
+    image: alpine
+    command: sh -c "while true; do sleep 1; done"
+    networks:
+      - bridge-net
+      - host-net
+      - none-net
+
+networks:
+  bridge-net:
+    driver: bridge
+  
+  host-net:
+    driver: host
+  
+  none-net:
+    driver: none

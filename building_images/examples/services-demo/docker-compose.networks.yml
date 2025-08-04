@@ -1,0 +1,44 @@
+version: '3'
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    networks:
+      - frontend-network
+      - api-network
+
+  api:
+    build: ./api
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=database
+      - DB_USER=postgres
+      - DB_PASS=example
+      - DB_NAME=mydatabase
+    networks:
+      - api-network
+      - db-network
+    depends_on:
+      - database
+
+  database:
+    image: postgres:13
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=example
+      - POSTGRES_DB=mydatabase
+    networks:
+      - db-network
+
+networks:
+  frontend-network:
+  api-network:
+  db-network:
+
+volumes:
+  db-data:

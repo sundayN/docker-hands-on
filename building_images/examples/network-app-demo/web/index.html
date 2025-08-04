@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Docker Compose Networking Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+    .container { max-width: 800px; margin: 0 auto; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+    button { padding: 10px 15px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+    pre { background: #eee; padding: 10px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Docker Compose Networking Demo</h1>
+    
+    <div class="card">
+      <h2>API Status</h2>
+      <button onclick="checkApiStatus()">Check API Status</button>
+      <div id="api-status">Click the button to check API status</div>
+    </div>
+    
+    <div class="card">
+      <h2>Database Connection</h2>
+      <button onclick="checkDbConnection()">Test Database Connection</button>
+      <div id="db-status">Click the button to test database connection</div>
+    </div>
+  </div>
+
+  <script>
+    function checkApiStatus() {
+      fetch('http://localhost:5000/api/status')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('api-status').innerHTML = 
+            `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        })
+        .catch(error => {
+          document.getElementById('api-status').innerHTML = 
+            `<pre>Error: ${error}</pre>`;
+        });
+    }
+    
+    function checkDbConnection() {
+      fetch('http://localhost:5000/api/db-test')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('db-status').innerHTML = 
+            `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        })
+        .catch(error => {
+          document.getElementById('db-status').innerHTML = 
+            `<pre>Error: ${error}</pre>`;
+        });
+    }
+  </script>
+</body>
+</html>
