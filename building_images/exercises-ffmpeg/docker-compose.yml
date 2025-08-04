@@ -6,7 +6,7 @@ services:
       context: .
     volumes:
       - ./input:/data
-      - ./output:/output
+      - output-data:/output
     # Comment out the command to use the default from Dockerfile
     # or specify a custom command to process specific files:
     # command: /data/my_video.mp4 /output
@@ -20,10 +20,13 @@ services:
       - "8080:8080"
     volumes:
       - ./input:/data
-      - ./output:/output
+      - output-data:/output
     environment:
       - PORT=8080
       - MAX_FILE_SIZE=500MB
       - ALLOWED_FORMATS=mp4,mov,avi,mkv
       - LOG_LEVEL=info
     # This service can be started with: docker compose up ffmpeg-web
+
+volumes:
+  output-data:
