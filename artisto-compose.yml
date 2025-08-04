@@ -1,0 +1,142 @@
+# On-Hertz Artisto getting-started Docker Compose file
+# Artisto Version: 1.55.5
+# Last modification: 11-06-2025
+#
+# This file is intended to serve as an example and allow you to test Artisto quickly.
+# For more details please consult the user documentation: https://support.on-hertz.com/user/artisto/
+
+
+volumes:
+  artisto-db-volume:
+
+  artisto-engine-data-volume:
+  artisto-engine-log-volume:
+  artisto-engine-ndi-volume:
+  artisto-frontend-log-volume:
+  artisto-frontend-data-volume:
+  artisto-dbapi-log-volume:
+
+  artisto-project-volume:
+  artisto-media-volume:
+
+  artisto-automate-log-volume:
+  artisto-automate-data-volume:
+
+  artisto-bridge-log-volume:
+  artisto-bridge-data-volume:
+
+services:
+  artisto-engine:
+    image: public.ecr.aws/on-hertz/engine:1.55.5
+    # (Un)comment for Multiple Audio Device (MAD) or ST2110 support
+    #command: /data/Engine.conf.json
+    command: /data/Engine-st2110.conf.json
+    devices:
+      - "/dev/snd:/dev/snd"
+# Uncomment or add your ptp devices
+#      - "/dev/ptp0:/dev/ptp0"
+      - "/dev/ptp1:/dev/ptp1"
+      - "/dev/ptp2:/dev/ptp2"
+#      - "/dev/ptp3:/dev/ptp3"
+    ulimits:
+      rtprio: 40
+    cgroup_parent: artisto.slice
+    cap_add:
+      - SYS_NICE
+      - DAC_OVERRIDE
+      - NET_BIND_SERVICE
+      - NET_ADMIN
+      - SYS_TIME
+    network_mode: "host"
+    volumes:
+      - "/dev:/dev"
+      - "/var/run/dbus:/var/run/dbus"
+#      - "/var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket"
+      - "artisto-engine-data-volume:/data"
+      - "artisto-engine-log-volume:/log"
+      # shared between engine & frontend
+      - "artisto-project-volume:/project"
+      # Media storage
+      - "artisto-media-volume:/media"
+      # NDI settings
+      - "artisto-engine-ndi-volume:/home/onhertz/.ndi"
+    # Required by NDI
+    security_opt:
+      - apparmor:unconfined
+    restart: unless-stopped
+
+  database:
+    image: postgres:14
+    environment:
+      POSTGRES_PASSWORD: on-hertz
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - "artisto-db-volume:/var/lib/postgresql/data"
+    healthcheck:
+      test: PGPASSWORD=on-hertz psql -U postgres -h database -p 5432
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  artisto-db-migration:
+    image: public.ecr.aws/on-hertz/db-migration:1.55.5
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: database
+    entrypoint: 'node main.js migrate --database Artisto --product Artisto'
+
+  artisto-dbapi:
+    image: public.ecr.aws/on-hertz/db-api:1.55.5
+    depends_on:
+      artisto-db-migration:
+        condition: service_completed_successfully
+    ports:
+      - "5000:5000"
+    environment:
+      POSTGRES_HOST: database
+      NODE_ENV: "production"
+      PGDATABASE: Artisto
+      OH_DATAFOLDER: "/data"
+      OH_LOGFOLDER:  "/log"
+    volumes:
+      - "artisto-dbapi-log-volume:/log"
+
+  artisto-frontend:
+    image: public.ecr.aws/on-hertz/frontend:1.55.5
+    ports:
+      - "3300:3300"
+    environment:
+      ARTISTO_SERVER_PORT: 3300
+      NODE_ENV: "production"
+      ARTISTO_ENGINE_HOST: 172.17.0.1
+      DATABASE_API_HOST: artisto-dbapi
+      DATABASE_API_PORT: 5000
+      OH_DATAFOLDER: "/data"
+      OH_LOGFOLDER:  "/log"
+      OH_PROJECTFOLDER: "/project"
+    volumes:
+      - "artisto-frontend-data-volume:/data"
+      - "artisto-frontend-log-volume:/log"
+      # shared between engine & frontend
+      - "artisto-project-volume:/project"
+
+#  artisto-automate:
+#    image: public.ecr.aws/on-hertz/artisto-automate:1.55.5
+#    command: /data/Automate.conf.json
+#    network_mode: "host"
+#    volumes:
+#      - "artisto-automate-data-volume:/data"
+#      - "artisto-automate-log-volume:/log"
+
+#  artisto-bridge:
+#    image: public.ecr.aws/on-hertz/bridge:1.55.5
+#    command: /data/Bridge.conf.json
+#    devices:
+#      - "/dev/snd:/dev/snd"
+#    network_mode: "host"
+#    volumes:
+#      - "/dev:/dev"
+#      - "artisto-bridge-data-volume:/data"
+#      - "artisto-bridge-log-volume:/log"
