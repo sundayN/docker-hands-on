@@ -177,7 +177,7 @@ By default, Docker Compose reads docker-compose.yml and docker-compose.override.
 
 3. Start the application in development mode:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 4. Access the application:
@@ -247,7 +247,7 @@ By default, Docker Compose reads docker-compose.yml and docker-compose.override.
 
 3. Start the application in production mode:
    ```bash
-   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
    ```
 
 4. Access the application:
@@ -298,10 +298,10 @@ Environment files provide another way to manage configurations:
 4. Start the application with different environment files:
    ```bash
    # Development (default)
-   ENV=dev docker-compose -f docker-compose.env-file.yml up -d
+   ENV=dev docker compose -f docker-compose.env-file.yml up -d
    
    # Production
-   ENV=prod docker-compose -f docker-compose.env-file.yml up -d
+   ENV=prod docker compose -f docker-compose.env-file.yml up -d
    ```
 
 ### Step 6: Multi-Container Environment-Specific Configuration
@@ -390,10 +390,10 @@ Let's create a more complex setup with a web application and database:
 4. Start the application in different environments:
    ```bash
    # Development
-   docker-compose -f docker-compose.multi.yml -f docker-compose.multi.dev.yml up -d
+   docker compose -f docker-compose.multi.yml -f docker-compose.multi.dev.yml up -d
    
    # Production
-   NODE_ENV=production docker-compose -f docker-compose.multi.yml -f docker-compose.multi.prod.yml up -d
+   NODE_ENV=production docker compose -f docker-compose.multi.yml -f docker-compose.multi.prod.yml up -d
    ```
 
 ### Step 7: Practical Environment-Specific Deployment
@@ -495,11 +495,11 @@ Let's create a practical web application with different settings for development
    if [ "$ENV" = "dev" ]; then
      echo "Starting development environment..."
      export NODE_ENV=development
-     docker-compose -f docker-compose.practical.yml -f docker-compose.practical.dev.yml up -d
+     docker compose -f docker-compose.practical.yml -f docker-compose.practical.dev.yml up -d
    elif [ "$ENV" = "prod" ]; then
      echo "Starting production environment..."
      export NODE_ENV=production
-     docker-compose -f docker-compose.practical.yml -f docker-compose.practical.prod.yml up -d
+     docker compose -f docker-compose.practical.yml -f docker-compose.practical.prod.yml up -d
    else
      echo "Unknown environment: $ENV"
      echo "Usage: ./start-app.sh [dev|prod]"
@@ -515,10 +515,10 @@ Let's create a practical web application with different settings for development
 Clean up all resources:
 
 ```bash
-docker-compose down
-docker-compose -f docker-compose.env-file.yml down
-docker-compose -f docker-compose.multi.yml -f docker-compose.multi.dev.yml down -v
-docker-compose -f docker-compose.multi.yml -f docker-compose.multi.prod.yml down -v
+docker compose down
+docker compose -f docker-compose.env-file.yml down
+docker compose -f docker-compose.multi.yml -f docker-compose.multi.dev.yml down -v
+docker compose -f docker-compose.multi.yml -f docker-compose.multi.prod.yml down -v
 ```
 
 ## Discussion

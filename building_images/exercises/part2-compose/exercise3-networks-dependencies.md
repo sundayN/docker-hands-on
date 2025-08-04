@@ -55,7 +55,7 @@ Let's create a basic setup to visualize networking:
 
 3. Run the services:
    ```bash
-   docker-compose up
+   docker compose up
    ```
 
 Notice how `service1` can ping the other services using their service names as hostnames. This automatic DNS resolution is a key feature of Docker's networking.
@@ -98,19 +98,19 @@ Let's create a more complex network setup:
 
 2. Run the services:
    ```bash
-   docker-compose -f docker-compose.networks.yml up -d
+   docker compose -f docker-compose.networks.yml up -d
    ```
 
 3. Test connectivity between services:
    ```bash
    # Frontend can reach backend
-   docker-compose -f docker-compose.networks.yml exec frontend ping -c 2 backend
+   docker compose -f docker-compose.networks.yml exec frontend ping -c 2 backend
    
    # Backend can reach database
-   docker-compose -f docker-compose.networks.yml exec backend ping -c 2 database
+   docker compose -f docker-compose.networks.yml exec backend ping -c 2 database
    
    # Frontend cannot reach database
-   docker-compose -f docker-compose.networks.yml exec frontend ping -c 2 database
+   docker compose -f docker-compose.networks.yml exec frontend ping -c 2 database
    ```
 
 The last command should fail because `frontend` and `database` are on separate networks, with no direct connection between them.
@@ -173,7 +173,7 @@ Docker Compose dependencies control startup order but don't wait for services to
 
 2. Run the services:
    ```bash
-   docker-compose -f docker-compose.depends.yml up
+   docker compose -f docker-compose.depends.yml up
    ```
 
 Notice that `web` starts after `api`, but `api` isn't ready when `web` tries to connect. `depends_on` only guarantees startup order, not readiness.
@@ -208,7 +208,7 @@ For services that need to wait for others to be fully ready, we can use health c
 
 2. Run the services:
    ```bash
-   docker-compose -f docker-compose.healthcheck.yml up
+   docker compose -f docker-compose.healthcheck.yml up
    ```
 
 Now `web` will wait until `api` is truly ready before attempting to connect.
@@ -443,7 +443,7 @@ Let's create a more practical example with a web application, API, and database:
 
 9. Start the application:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 10. Access the application at http://localhost:8080
@@ -466,18 +466,18 @@ If you encounter network issues, here are some troubleshooting techniques:
 2. Check container networking from inside:
    ```bash
    # Check DNS resolution
-   docker-compose exec api nslookup db
+   docker compose exec api nslookup db
    
    # Check connectivity
-   docker-compose exec api ping db
+   docker compose exec api ping db
    
    # Check if port is open
-   docker-compose exec api nc -zv db 5432
+   docker compose exec api nc -zv db 5432
    ```
 
 3. View network connection details:
    ```bash
-   docker-compose exec api netstat -tuln
+   docker compose exec api netstat -tuln
    ```
 
 ### Step 8: Cleaning Up
@@ -485,13 +485,13 @@ If you encounter network issues, here are some troubleshooting techniques:
 Clean up all resources:
 
 ```bash
-docker-compose down -v
+docker compose down -v
 cd ~/network-demo
-docker-compose down
-docker-compose -f docker-compose.networks.yml down
-docker-compose -f docker-compose.drivers.yml down
-docker-compose -f docker-compose.depends.yml down
-docker-compose -f docker-compose.healthcheck.yml down
+docker compose down
+docker compose -f docker-compose.networks.yml down
+docker compose -f docker-compose.drivers.yml down
+docker compose -f docker-compose.depends.yml down
+docker compose -f docker-compose.healthcheck.yml down
 ```
 
 ## Discussion

@@ -62,7 +62,7 @@ Docker Compose makes it easier to start and configure the service:
 
 ```bash
 # Start the web service
-docker-compose up ffmpeg-web
+docker compose up ffmpeg-web
 ```
 
 ### Step 5: Explore the Web Interface
@@ -177,6 +177,6 @@ Ideas for extending the service:
 When you're finished with the exercise:
 
 ```bash
-docker-compose down
+docker compose down
 docker rmi ffmpeg-web-service
 ```

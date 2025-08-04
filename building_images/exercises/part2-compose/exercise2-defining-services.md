@@ -252,7 +252,7 @@ Let's review the key configuration options used in our docker-compose.yml:
 Start the application:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 This will:
@@ -265,12 +265,12 @@ This will:
 
 1. Check the status of all services:
    ```bash
-   docker-compose ps
+   docker compose ps
    ```
 
 2. View the logs:
    ```bash
-   docker-compose logs
+   docker compose logs
    ```
 
 3. Access the application:
@@ -463,7 +463,7 @@ Instead of specifying environment variables directly, you can use environment fi
 When you're done, stop and remove the containers:
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ## Discussion

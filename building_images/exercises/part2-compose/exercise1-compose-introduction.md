@@ -21,6 +21,7 @@ Docker Compose is a tool for defining and running multi-container Docker applica
 ### Step 1: Understanding Docker Compose
 
 Docker Compose solves several problems:
+
 - Defines multi-container applications in a single file
 - Manages the entire application lifecycle (start, stop, rebuild)
 - Creates isolated environments for applications
@@ -50,6 +51,7 @@ services:
 ```
 
 Key components:
+
 - `version`: The Compose file format version
 - `services`: The containers that make up your application
 - `build`: Specifies the build context for creating a custom image
@@ -71,7 +73,7 @@ The application is a simple Flask web app that uses Redis to count visits.
 Start the application:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 This command:
@@ -83,7 +85,7 @@ This command:
 Check that containers are running:
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 Access the application:
@@ -100,16 +102,16 @@ Docker Compose provides several commands to work with your services:
 
 ```bash
 # View container logs
-docker-compose logs
+docker compose logs
 
 # View logs for a specific service
-docker-compose logs web
+docker compose logs web
 
 # Follow logs (like tail -f)
-docker-compose logs -f
+docker compose logs -f
 
 # Run a command in a service container
-docker-compose exec web python
+docker compose exec web python
 ```
 
 ### Step 6: Stopping and Cleaning Up
@@ -117,19 +119,19 @@ docker-compose exec web python
 Stop the application:
 
 ```bash
-docker-compose stop
+docker compose stop
 ```
 
 Remove the containers:
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 To also remove the volumes:
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 ### Step 7: Creating Your Own Compose File
@@ -137,6 +139,7 @@ docker-compose down -v
 Let's create a simple two-container setup:
 
 1. Create a new directory:
+
    ```bash
    mkdir -p ~/my-compose-app
    cd ~/my-compose-app
@@ -182,6 +185,7 @@ Let's create a simple two-container setup:
    ```
 
 3. Create a package.json file:
+
    ```bash
    cat > package.json << 'EOF'
    {
@@ -198,6 +202,7 @@ Let's create a simple two-container setup:
    ```
 
 4. Create a Dockerfile:
+
    ```bash
    cat > Dockerfile << 'EOF'
    FROM node:14-alpine
@@ -216,6 +221,7 @@ Let's create a simple two-container setup:
    ```
 
 5. Create a docker-compose.yml file:
+
    ```bash
    cat > docker-compose.yml << 'EOF'
    version: '3'
@@ -239,11 +245,13 @@ Let's create a simple two-container setup:
    ```
 
 6. Start the application:
+
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 7. Access your application:
+
    ```bash
    curl http://localhost:3000
    ```
@@ -251,6 +259,7 @@ Let's create a simple two-container setup:
 ## Discussion
 
 Consider these points:
+
 - How does Docker Compose simplify container orchestration?
 - What's the difference between using `build` vs `image` in a service definition?
 - How does service discovery work in Docker Compose?

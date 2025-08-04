@@ -276,10 +276,10 @@ Run with Docker Compose:
 
 ```bash
 # Run the processor service
-docker-compose up ffmpeg-processor
+docker compose up ffmpeg-processor
 
 # For direct FFmpeg operations, edit the command in docker-compose.yml first
-# docker-compose up ffmpeg-direct
+# docker compose up ffmpeg-direct
 ```
 
 ## Discussion Points
@@ -304,6 +304,6 @@ docker-compose up ffmpeg-processor
 When you're finished with the exercise:
 
 ```bash
-docker-compose down
+docker compose down
 docker rmi ffmpeg-processor ffmpeg-direct
 ```

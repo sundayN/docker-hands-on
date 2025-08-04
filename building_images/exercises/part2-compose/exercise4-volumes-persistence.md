@@ -58,29 +58,29 @@ Named volumes are the preferred way to persist data in Docker:
 
 3. Start the container:
    ```bash
-   docker-compose -f docker-compose.volume.yml up -d
+   docker compose -f docker-compose.volume.yml up -d
    ```
 
 4. Create a test table and insert data:
    ```bash
-   docker-compose -f docker-compose.volume.yml exec db psql -U postgres -c "CREATE TABLE test (id serial PRIMARY KEY, name VARCHAR(50));"
-   docker-compose -f docker-compose.volume.yml exec db psql -U postgres -c "INSERT INTO test (name) VALUES ('Persistent Data');"
-   docker-compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
+   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "CREATE TABLE test (id serial PRIMARY KEY, name VARCHAR(50));"
+   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "INSERT INTO test (name) VALUES ('Persistent Data');"
+   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
    ```
 
 5. Stop and remove the container:
    ```bash
-   docker-compose -f docker-compose.volume.yml down
+   docker compose -f docker-compose.volume.yml down
    ```
 
 6. Start the container again:
    ```bash
-   docker-compose -f docker-compose.volume.yml up -d
+   docker compose -f docker-compose.volume.yml up -d
    ```
 
 7. Verify the data is still there:
    ```bash
-   docker-compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
+   docker compose -f docker-compose.volume.yml exec db psql -U postgres -c "SELECT * FROM test;"
    ```
 
 The data persists because it's stored in a named volume that exists independently of the container lifecycle.
@@ -136,7 +136,7 @@ Bind mounts are useful for development workflows, allowing you to edit files on 
 
 3. Start the container:
    ```bash
-   docker-compose -f docker-compose.bind.yml up -d
+   docker compose -f docker-compose.bind.yml up -d
    ```
 
 4. Access the web application:
@@ -295,7 +295,7 @@ Let's create a more realistic example with different volume types:
 
 6. Start the application:
    ```bash
-   docker-compose -f docker-compose.multi.yml up -d
+   docker compose -f docker-compose.multi.yml up -d
    ```
 
 7. Access the application:
@@ -333,7 +333,7 @@ In production environments, you often need to control file ownership and permiss
 
 3. Run the container:
    ```bash
-   docker-compose -f docker-compose.permissions.yml up
+   docker compose -f docker-compose.permissions.yml up
    ```
 
 4. Check the ownership of the created file:
@@ -369,7 +369,7 @@ Create the local directory and run the container:
 
 ```bash
 mkdir -p local-driver-data
-docker-compose -f docker-compose.drivers.yml up
+docker compose -f docker-compose.drivers.yml up
 ```
 
 ### Step 8: Volume Backup and Restore
@@ -399,11 +399,11 @@ Volumes can be backed up and restored:
 Clean up all resources:
 
 ```bash
-docker-compose -f docker-compose.volume.yml down -v
-docker-compose -f docker-compose.bind.yml down
-docker-compose -f docker-compose.multi.yml down -v
-docker-compose -f docker-compose.permissions.yml down
-docker-compose -f docker-compose.drivers.yml down -v
+docker compose -f docker-compose.volume.yml down -v
+docker compose -f docker-compose.bind.yml down
+docker compose -f docker-compose.multi.yml down -v
+docker compose -f docker-compose.permissions.yml down
+docker compose -f docker-compose.drivers.yml down -v
 
 # Remove backup volume if needed
 docker volume rm restored-postgres
