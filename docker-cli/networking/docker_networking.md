@@ -169,6 +169,7 @@ MASQUERADE  all  --  172.17.0.0/16        0.0.0.0/0
 ## Part 6: Custom Docker Networks
 
 The default bridge network has limitations:
+
 - No automatic DNS resolution by container name
 - All containers share the same network
 - Limited configuration options
@@ -187,21 +188,30 @@ docker network create my_app_network
 
 #### Step 2: Launch containers on the custom network
 
-```sh
-# Start a web server
-docker run -d --name web --network my_app_network nginx
+Start a web server
 
-# Start a container with ping utility
+```sh
+docker run -d --name web --network my_app_network nginx
+```
+
+Start a container with ping utility
+
+```sh
 docker run -d --name client --network my_app_network alpine sleep 1000
 ```
 
 #### Step 3: Test name resolution and connectivity
 
-```sh
-# Connect to the client container
-docker exec -it client sh
+Connect to the client container
 
-# Inside the container, ping the web server by name
+```sh
+docker exec -it client sh
+```
+
+Run some commands insde the container
+
+```sh
+# Ping the web server by name
 ping web
 
 # Try to curl the web server by name
@@ -214,13 +224,22 @@ exit
 
 #### Step 4: Compare with default bridge network
 
+Create containers on the default bridge
+
 ```sh
-# Create containers on the default bridge
 docker run -d --name web_default nginx
 docker run -d --name client_default alpine sleep 1000
+```
 
-# Try to ping by name (this will fail)
+Log on to the default client
+
+```sh
 docker exec -it client_default sh
+```
+
+Try to ping by name
+
+```sh
 ping web_default
 # ping: bad address 'web_default'
 exit
