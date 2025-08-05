@@ -29,7 +29,7 @@ VOLUME ["/data", "/output"]
 # Set default environment variables
 ENV PORT=8080 \
     MAX_FILE_SIZE=500MB \
-    ALLOWED_FORMATS=mp4,mov,avi,mkv \
+    ALLOWED_FORMATS=mp4,mov,avi,mkv,ts \
     OUTPUT_DIR=/output \
     INPUT_DIR=/data \
     LOG_LEVEL=info

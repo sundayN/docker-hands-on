@@ -30,7 +30,7 @@ CORS(app)
 # Configure application from environment variables
 app.config['PORT'] = int(os.environ.get('PORT', 8080))
 app.config['MAX_FILE_SIZE'] = os.environ.get('MAX_FILE_SIZE', '500MB')
-app.config['ALLOWED_FORMATS'] = os.environ.get('ALLOWED_FORMATS', 'mp4,mov,avi,mkv').split(',')
+app.config['ALLOWED_FORMATS'] = os.environ.get('ALLOWED_FORMATS', 'mp4,mov,avi,mkv,ts').split(',')
 app.config['OUTPUT_DIR'] = os.environ.get('OUTPUT_DIR', '/output')
 app.config['INPUT_DIR'] = os.environ.get('INPUT_DIR', '/data')
 app.config['UPLOAD_FOLDER'] = os.path.join(app.config['INPUT_DIR'], 'uploads')

@@ -38,18 +38,23 @@ Let's look at the key components:
 
 ### Step 2: Build the Web Service Container
 
+Build the container
+
 ```bash
-# Build the container
 docker build -t ffmpeg-web-service -f Dockerfile.web .
 ```
 
 ### Step 3: Run the Web Service
 
-```bash
-# Create directories for the container volumes
-mkdir -p input output
+Create directories for the container volumes
 
-# Run the container
+```bash
+mkdir -p input output
+```
+
+Run the container
+
+```sh
 docker run -p 8080:8080 \
   -v "$(pwd)/input:/data" \
   -v "$(pwd)/output:/output" \
@@ -60,8 +65,9 @@ docker run -p 8080:8080 \
 
 Docker Compose makes it easier to start and configure the service:
 
+Start the web service
+
 ```bash
-# Start the web service
 docker compose up ffmpeg-web
 ```
 
@@ -110,7 +116,7 @@ VOLUME ["/data", "/output"]
 # Set default environment variables
 ENV PORT=8080 \
     MAX_FILE_SIZE=500MB \
-    ALLOWED_FORMATS=mp4,mov,avi,mkv \
+    ALLOWED_FORMATS=mp4,mov,avi,mkv,ts \
     OUTPUT_DIR=/output \
     INPUT_DIR=/data \
     LOG_LEVEL=info
@@ -142,7 +148,7 @@ docker run -p 8080:8080 \
   -v "$(pwd)/output:/output" \
   -e PORT=9000 \
   -e MAX_FILE_SIZE=1000MB \
-  -e ALLOWED_FORMATS=mp4,mov,avi,mkv,webm \
+  -e ALLOWED_FORMATS=mp4,mov,avi,mkv,ts,webm \
   -e LOG_LEVEL=debug \
   ffmpeg-web-service
 ```

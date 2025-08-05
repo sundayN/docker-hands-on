@@ -24,7 +24,7 @@ services:
     environment:
       - PORT=8080
       - MAX_FILE_SIZE=500MB
-      - ALLOWED_FORMATS=mp4,mov,avi,mkv
+      - ALLOWED_FORMATS=mp4,mov,avi,mkv,ts
       - LOG_LEVEL=info
     # This service can be started with: docker compose up ffmpeg-web
 
