@@ -58,6 +58,7 @@ graph TD
 
 This diagram illustrates how multiple containers can be created from the same image. The images (in blue) are stored in a registry like Docker Hub, and containers (in green) are run from these images on your Docker host.
 
+Images can be local
 ## Basic Docker Information Commands
 
 Let's begin by exploring some commands that provide information about your Docker environment:
@@ -88,10 +89,10 @@ Now let's run your first container:
 
 ```sh
 # Run an nginx web server in a container
-# --publish 80:80    Maps port 80 on your host to port 80 in the container
+# --publish 8080:80    Maps port 8080 on your host to port 80 in the container
 # --detach           Runs the container in the background
 # nginx:latest       The container image to run (nginx web server, latest version)
-docker container run --publish 80:80 --detach nginx:latest
+docker container run --publish 8080:80 --detach nginx:latest
 ```
 
 
@@ -100,7 +101,7 @@ docker container run --publish 80:80 --detach nginx:latest
 > You can now access the web server through yout CLI
 >
 > ```sh
-> curl http://127.0.0.1:80
+> curl http://127.0.0.1:8080
 > ```
 
 ## Container Inspection Commands
