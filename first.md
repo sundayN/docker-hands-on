@@ -31,29 +31,39 @@ To summarize: Images are the blueprints; containers are the running instances cr
 
 ```mermaid
 graph TD
-    subgraph "Docker Hub / Registry"
-        A[nginx:latest Image]
-        B[ubuntu:20.04 Image]
-        C[mysql:5.7 Image]
-    end
-    
-    subgraph "Docker Host"
-        A --> D[Container 1: <br>Running nginx]
-        A --> E[Container 2: <br>Another nginx]
-        B --> F[Container 3: <br>Ubuntu container]
-        C --> G[Container 4: <br>MySQL Database]
-    end
-    
-    style A fill:#6baed6,stroke:#3182bd
-    style B fill:#6baed6,stroke:#3182bd
-    style C fill:#6baed6,stroke:#3182bd
-    style D fill:#74c476,stroke:#31a354
-    style E fill:#74c476,stroke:#31a354
-    style F fill:#74c476,stroke:#31a354
-    style G fill:#74c476,stroke:#31a354
-    
-    classDef image fill:#6baed6,stroke:#3182bd
-    classDef container fill:#74c476,stroke:#31a354
+   subgraph "Docker Hub / Registry"
+      A1[nginx:latest Image]
+      B1[ubuntu:20.04 Image]
+      C1[mysql:5.7 Image]
+   end
+   
+   subgraph "Docker Host"
+      subgraph "Local Image Storage"
+         A2[nginx:latest Image]
+         B2[ubuntu:20.04 Image]
+         C2[mysql:5.7 Image]
+      end
+      
+      A1 --> A2
+      B1 --> B2
+      C1 --> C2
+      
+      A2 --> D[Container 1: <br>Running nginx]
+      A2 --> E[Container 2: <br>Another nginx]
+      B2 --> F[Container 3: <br>Ubuntu container]
+      C2 --> G[Container 4: <br>MySQL Database]
+   end
+   
+   style A1 fill:#6baed6,stroke:#3182bd
+   style B1 fill:#6baed6,stroke:#3182bd
+   style C1 fill:#6baed6,stroke:#3182bd
+   style A2 fill:#6baed6,stroke:#3182bd
+   style B2 fill:#6baed6,stroke:#3182bd
+   style C2 fill:#6baed6,stroke:#3182bd
+   style D fill:#74c476,stroke:#31a354
+   style E fill:#74c476,stroke:#31a354
+   style F fill:#74c476,stroke:#31a354
+   style G fill:#74c476,stroke:#31a354
 ```
 
 This diagram illustrates how multiple containers can be created from the same image. The images (in blue) are stored in a registry like Docker Hub, and containers (in green) are run from these images on your Docker host.
